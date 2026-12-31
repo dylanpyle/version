@@ -30,7 +30,10 @@ async function readVersion(): Promise<string> {
   return content;
 }
 
-async function writeVersion(versionInput: string): Promise<void> {
+async function writeVersion(
+  versionInput: string,
+  createNew = false,
+): Promise<void> {
   const normalizedVersion = clean(versionInput);
 
   if (!normalizedVersion) {
@@ -39,7 +42,17 @@ async function writeVersion(versionInput: string): Promise<void> {
 
   await checkPrerequisites();
 
-  await Deno.writeTextFile(fileName, normalizedVersion);
+  try {
+    await Deno.writeTextFile(fileName, normalizedVersion, { createNew });
+  } catch (err) {
+    if (createNew && err instanceof Deno.errors.AlreadyExists) {
+      throw new UserError(
+        "VERSION already exists. Use `version set` to update it",
+      );
+    }
+    throw err;
+  }
+
   await commitAndTag(normalizedVersion, fileName);
   console.log(normalizedVersion);
 }
@@ -65,7 +78,7 @@ async function run() {
     case "init": {
       const version = params[0] || "1.0.0";
 
-      await writeVersion(version);
+      await writeVersion(version, true);
       break;
     }
 

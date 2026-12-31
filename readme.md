@@ -19,8 +19,9 @@ managing the `VERSION` file and `--allow-run` for Git actions.
 ## Usage
 
 ```
-# Create a `VERSION` file (defaults to 1.0.0 if not specified)
-$ version init
+# Create a new `VERSION` file. Fails if the file already exists.
+$ version init        # defaults to 1.0.0
+# or specify the initial version
 $ version init 0.1.0
 
 # Increment a version
